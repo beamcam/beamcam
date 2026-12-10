@@ -44,6 +44,8 @@ SIGNALING_PATH="${SIGNALING_PATH:-/peerjs}"
 SIGNALING_SECURE="${SIGNALING_SECURE-1}"   # unset = 1 (HTTPS/WSS); empty = plain, for localhost tests
 TURN_HOST="${TURN_HOST:-$APP_DOMAIN}"
 TURN_PORT="${TURN_PORT:-3478}"
+RELAY_MAX_KBPS="${RELAY_MAX_KBPS:-1000}"
+[[ "$RELAY_MAX_KBPS" =~ ^[0-9]+$ ]] || { echo "❌ RELAY_MAX_KBPS must be a number (kbps)"; exit 1; }
 
 flag() { [ -n "$1" ] && [ "$1" != "0" ] && echo true || echo false; }
 json() { local s="${1//\\/\\\\}"; s="${s//\"/\\\"}"; printf '"%s"' "$s"; }
@@ -82,6 +84,7 @@ window.APP_CONFIG = {
 	version: $(json "$APP_VERSION"),
 	signaling: { host: $(json "$SIGNALING_HOST"), port: $SIGNALING_PORT, path: $(json "$SIGNALING_PATH"), secure: $(flag "$SIGNALING_SECURE") },
 	stun: $(json "stun:$TURN_HOST:$TURN_PORT"),
+	relayMaxKbps: $RELAY_MAX_KBPS,
 	apps: {
 		live: $(flag "$APP_LIVE"),
 		videocall: $(flag "$APP_VIDEOCALL"),

@@ -27,13 +27,13 @@
 	<link rel="stylesheet" href="../site.css">
 	<script src="../assets/lucide.min.js" defer></script>
 </head>
-<body>
+<body class="landing">
 
 <nav class="nav">
 	<div class="wrap">
 		<a class="brand" href="./">
-			<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
-			BeamCam
+			<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+			<span>BeamCam</span>
 		</a>
 		<div class="nav-links">
 			<a class="hide-sm" href="#uses">Usages</a>
@@ -41,121 +41,168 @@
 			<a class="hide-sm" href="../technique.html">Sous le capot</a>
 			<a class="hide-sm" href="https://github.com/beamcam/beamcam">GitHub</a>
 			<a class="lang-switch" href="../about/" hreflang="en" lang="en" title="English">EN</a>
-			<a class="btn primary small" href="../">Ouvrir l’appli</a>
+			<a class="nav-app" href="../">Ouvrir l’appli<span class="nav-app-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
 		</div>
 	</div>
 </nav>
 
-<!-- ============ HERO ============ -->
+<!-- ============ HERO: like the app's first screen ============ -->
 <header class="hero">
-	<div class="wrap hero-grid">
-		<div>
-			<h1>La meilleure caméra que vous ayez <span class="grad">dort au fond d’un tiroir.</span></h1>
-			<p class="lede">
-				BeamCam transforme n’importe quel téléphone en <strong>caméra en direct, visible depuis n’importe quel autre écran</strong>.
-				Babyphone, talkie-walkie, webcam, angle supplémentaire. Ouvrez une page, scannez un QR code, et la
-				vidéo passe <strong>directement d’un appareil à l’autre</strong>. Elle ne transite jamais par nos serveurs.
-			</p>
-			<p class="kicker">open source · pair-à-pair · dans votre navigateur</p>
-			<div class="cta-row">
-				<a class="btn primary" href="../#camera"><i data-lucide="smartphone"></i> Faire de cet appareil une caméra</a>
-				<a class="btn" href="../#viewer"><i data-lucide="monitor"></i> Regarder une caméra</a>
-			</div>
-			<div class="no-list">
-				<span>store d’applis</span><span>compte</span><span>envoi dans le cloud</span><span>abonnement</span><span>traceurs</span>
-			</div>
+	<div class="wrap">
+		<p class="kicker">open source · pair-à-pair · dans votre navigateur</p>
+		<h1>La meilleure caméra que vous ayez <span class="grad">dort au fond d’un tiroir.</span></h1>
+		<p class="lede">
+			BeamCam transforme n’importe quel téléphone en <strong>caméra en direct, visible depuis n’importe quel autre écran</strong>.
+			Ouvrez une page, scannez un QR code, et la vidéo passe <strong>directement d’un appareil à l’autre</strong>.
+			Elle ne transite jamais par nos serveurs.
+		</p>
+		<div class="cta-row">
+			<a class="btn primary" href="../">Ouvrir l’appli</a>
+			<a class="btn" href="#modes">Ce qu’elle fait</a>
 		</div>
-
-		<svg class="hero-art" viewBox="0 0 520 400" role="img" aria-label="Un téléphone diffuse la vidéo directement vers un ordinateur portable">
-			<defs>
-				<linearGradient id="beam" x1="0" x2="1">
-					<stop offset="0" stop-color="#6366f1" stop-opacity="0.9"/>
-					<stop offset="1" stop-color="#10b981" stop-opacity="0.9"/>
-				</linearGradient>
-				<linearGradient id="scr" x1="0" y1="0" x2="1" y2="1">
-					<stop offset="0" stop-color="#1e1b4b"/>
-					<stop offset="1" stop-color="#0b1720"/>
-				</linearGradient>
-			</defs>
-			<!-- laptop -->
-			<rect x="196" y="70" width="300" height="196" rx="14" fill="#111117" stroke="#2a2a35" stroke-width="2"/>
-			<rect x="210" y="84" width="272" height="168" rx="6" fill="url(#scr)"/>
-			<circle cx="346" cy="160" r="30" fill="#6366f1" opacity="0.18"/>
-			<path d="M332 176c0-14 6-24 14-24s14 10 14 24" stroke="#a5b4fc" stroke-width="3" fill="none" stroke-linecap="round"/>
-			<circle cx="346" cy="140" r="9" fill="#a5b4fc"/>
-			<rect x="222" y="96" width="46" height="16" rx="8" fill="#ef4444" opacity="0.9"/>
-			<text x="245" y="108" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10" fill="#fff" font-weight="700">LIVE</text>
-			<rect x="400" y="226" width="70" height="16" rx="8" fill="#10b981" opacity="0.18"/>
-			<text x="435" y="238" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9" fill="#6ee7b7">P2P · 1.5M</text>
-			<path d="M176 266h340l-14 18H190z" fill="#1a1a22" stroke="#2a2a35" stroke-width="2"/>
-			<!-- beam -->
-			<path d="M118 214 C 160 214, 170 168, 208 168" stroke="url(#beam)" stroke-width="3" fill="none" stroke-dasharray="6 7">
-				<animate attributeName="stroke-dashoffset" from="26" to="0" dur="0.8s" repeatCount="indefinite"/>
-			</path>
-			<!-- phone -->
-			<g transform="rotate(-8 74 230)">
-				<rect x="28" y="122" width="96" height="190" rx="18" fill="#111117" stroke="#3a3a48" stroke-width="2"/>
-				<rect x="36" y="134" width="80" height="166" rx="10" fill="#0c0c12"/>
-				<rect x="46" y="150" width="60" height="60" rx="4" fill="#fff"/>
-				<g fill="#111">
-					<rect x="50" y="154" width="16" height="16"/><rect x="86" y="154" width="16" height="16"/><rect x="50" y="190" width="16" height="16"/>
-					<rect x="72" y="160" width="6" height="6"/><rect x="72" y="176" width="10" height="6"/><rect x="88" y="182" width="6" height="10"/>
-					<rect x="74" y="196" width="6" height="6"/><rect x="88" y="198" width="12" height="6"/>
-				</g>
-				<rect x="44" y="222" width="64" height="16" rx="5" fill="#1e1b4b"/>
-				<text x="76" y="234" text-anchor="middle" font-family="ui-monospace,monospace" font-size="8.5" fill="#a5b4fc">cam-4k2x9q…</text>
-				<circle cx="76" cy="272" r="13" fill="none" stroke="#3a3a48" stroke-width="2"/>
-				<circle cx="76" cy="272" r="6" fill="#ef4444"/>
-			</g>
-			<!-- server, out of the media path -->
-			<g opacity="0.75">
-				<rect x="74" y="24" width="120" height="34" rx="8" fill="none" stroke="#3a3a48" stroke-dasharray="4 4"/>
-				<text x="134" y="45" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10.5" fill="#b8b8c4">mise en relation</text>
-				<path d="M100 58 L 82 126" stroke="#3a3a48" stroke-dasharray="3 4"/>
-				<path d="M176 58 L 236 84" stroke="#3a3a48" stroke-dasharray="3 4"/>
-			</g>
-		</svg>
+		<div class="hero-pair" aria-hidden="true">
+			<span class="art"><svg viewBox="0 0 160 160" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+					<rect x="50" y="18" width="60" height="124" rx="14"/>
+					<rect x="62" y="40" width="36" height="36" rx="4" class="art-qr"/>
+					<path d="M67 45h8v8h-8zM85 45h8v8h-8zM67 63h8v8h-8z" class="art-qr-dots"/>
+					<path d="M86 64h3M86 69h7" />
+					<rect x="64" y="86" width="32" height="9" rx="4.5" class="art-soft"/>
+					<circle cx="80" cy="120" r="9"/>
+					<circle cx="80" cy="120" r="4.5" class="art-rec"/>
+					</svg></span>
+			<span class="beam"></span>
+			<span class="art"><svg viewBox="0 0 160 160" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+					<rect x="18" y="32" width="124" height="80" rx="10"/>
+					<path d="M62 132h36M80 112v20"/>
+					<rect x="28" y="42" width="24" height="10" rx="5" class="art-live"/>
+					<circle cx="80" cy="66" r="9"/>
+					<path d="M64 96c0-10 7-16 16-16s16 6 16 16"/>
+					<path d="M116 98h14" class="art-soft-line"/>
+					</svg></span>
+		</div>
+		<div class="no-list">
+			<span>store d’applis</span><span>compte</span><span>envoi dans le cloud</span><span>abonnement</span><span>traceurs</span>
+		</div>
 	</div>
 </header>
 
-<!-- ============ MODES ============ -->
+<!-- ============ MODES: the app's three screens ============ -->
 <section id="modes">
 	<div class="wrap">
-		<h2>Quatre modes. Une page. C’est tout.</h2>
-		<p class="lede">Ouvrez beamcam.live sur deux appareils. L’un filme, l’autre regarde, ou bien vous vous appelez. Ou alors, oubliez le réseau et enregistrez simplement ce que vous avez sous les yeux.</p>
+		<h2>Trois écrans. C’est toute l’appli.</h2>
+		<p class="lede">Dans l’appli, on passe de l’un à l’autre d’un geste. L’un filme et l’autre regarde, ou bien vous vous appelez. Ou alors, oubliez le réseau et enregistrez ce que vous avez sous les yeux.</p>
 
-		<div class="grid c1" style="margin-top:40px">
-			<div class="card mode-card">
-				<div class="ico"><i data-lucide="smartphone"></i></div>
-				<h3>Caméra téléphone</h3>
-				<p>Cet appareil filme. Il affiche un QR code et un code d’appairage, et décroche dès que quelqu’un se connecte.</p>
-				<ul>
-					<li>Caméra avant / arrière, bascule en direct</li>
-					<li><strong>Caméra ⇄ partage d’écran</strong> depuis le bouton caméra, en pleine diffusion</li>
-					<li>Débit adaptatif, ou forcé de 0,5 à 5&nbsp;Mbit/s</li>
-					<li>15 / 24 / 30 / 60&nbsp;i/s</li>
-					<li>Luminosité, contraste et niveaux de gris, appliqués à l’image envoyée</li>
-					<li>Verrouillage de la mise au point et de l’exposition (si le matériel le permet)</li>
-					<li>L’écran reste allumé pendant la diffusion</li>
-				</ul>
-				<a class="go" href="../#camera">Commencer à filmer →</a>
+		<article class="mode">
+			<div class="mode-art">
+				<a class="art" data-pick="film" href="../#camera" aria-label="Faire la caméra">
+					<svg viewBox="0 0 160 160" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+					<rect x="50" y="18" width="60" height="124" rx="14"/>
+					<rect x="62" y="40" width="36" height="36" rx="4" class="art-qr"/>
+					<path d="M67 45h8v8h-8zM85 45h8v8h-8zM67 63h8v8h-8z" class="art-qr-dots"/>
+					<path d="M86 64h3M86 69h7" />
+					<rect x="64" y="86" width="32" height="9" rx="4.5" class="art-soft"/>
+					<circle cx="80" cy="120" r="9"/>
+					<circle cx="80" cy="120" r="4.5" class="art-rec"/>
+					</svg>
+				</a>
+				<span class="beam" aria-hidden="true"></span>
+				<a class="art" data-pick="watch" href="../#viewer" aria-label="Regarder une caméra">
+					<svg viewBox="0 0 160 160" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+					<rect x="18" y="32" width="124" height="80" rx="10"/>
+					<path d="M62 132h36M80 112v20"/>
+					<rect x="28" y="42" width="24" height="10" rx="5" class="art-live"/>
+					<circle cx="80" cy="66" r="9"/>
+					<path d="M64 96c0-10 7-16 16-16s16 6 16 16"/>
+					<path d="M116 98h14" class="art-soft-line"/>
+					</svg>
+				</a>
 			</div>
-			<div class="card mode-card">
-				<div class="ico green"><i data-lucide="monitor"></i></div>
-				<h3>Visionneuse</h3>
-				<p>N’importe quel écran peut regarder&nbsp;: ordinateur, tablette, autre téléphone. Scannez le QR code ou tapez le code d’appairage.</p>
-				<ul>
-					<li>Vidéo + son en direct</li>
-					<li><strong>Maintenir pour parler</strong>&nbsp;: votre voix sort du téléphone-caméra</li>
-					<li>Plein écran, d’un geste</li>
-					<li>Fonctionne d’un réseau à l’autre, pas seulement sur le même Wi-Fi</li>
-				</ul>
-				<a class="go" href="../#viewer">Regarder une caméra →</a>
+			<div class="mode-text">
+				<p class="kicker">en direct</p>
+				<h3>Un appareil filme, l’autre regarde.</h3>
+				<p>La caméra affiche un QR code et un code d’appairage, et décroche dès que quelqu’un se connecte. N’importe quel écran peut regarder&nbsp;: ordinateur, tablette, autre téléphone.</p>
+				<div class="mode-cols">
+					<div>
+						<h4>Faire la caméra</h4>
+						<ul>
+							<li>Caméra avant / arrière, bascule en direct</li>
+							<li><strong>Caméra ⇄ partage d’écran</strong>, en pleine diffusion</li>
+							<li>Débit adaptatif, ou forcé de 0,5 à 5&nbsp;Mbit/s</li>
+							<li>15 / 24 / 30 / 60&nbsp;i/s</li>
+							<li>Luminosité, contraste et niveaux de gris sur l’image envoyée</li>
+							<li>Verrouillage de la mise au point et de l’exposition, si le matériel le permet</li>
+							<li>L’écran reste allumé pendant la diffusion</li>
+						</ul>
+						<a class="go" href="../#camera">Commencer à filmer →</a>
+					</div>
+					<div>
+						<h4>Regarder une caméra</h4>
+						<ul>
+							<li>Vidéo + son en direct</li>
+							<li><strong>Maintenir pour parler</strong>&nbsp;: votre voix sort de la caméra</li>
+							<li>Plein écran, d’un geste</li>
+							<li>Fonctionne d’un réseau à l’autre, pas seulement sur le même Wi-Fi</li>
+						</ul>
+						<a class="go" href="../#viewer">Regarder une caméra →</a>
+					</div>
+				</div>
 			</div>
-			<div class="card mode-card">
-				<div class="ico amber"><i data-lucide="circle-dot"></i></div>
-				<h3>Enregistreur local</h3>
-				<p>Enregistrez votre caméra ou votre écran, avec le son, directement dans un fichier. Rien ne quitte l’appareil.</p>
+		</article>
+
+		<article class="mode mode-flip">
+			<div class="mode-art">
+				<a class="art" data-pick="video" href="../#videocall" aria-label="Appel vidéo">
+					<svg viewBox="0 0 160 160" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+					<rect x="22" y="30" width="116" height="84" rx="12"/>
+					<circle cx="70" cy="62" r="11"/>
+					<path d="M50 100c0-12 9-19 20-19s20 7 20 19"/>
+					<rect x="98" y="78" width="30" height="26" rx="6" class="art-pip"/>
+					<circle cx="113" cy="88" r="4"/>
+					<path d="M106 100c0-4 3-6 7-6s7 2 7 6"/>
+					<path d="M60 134h40" class="art-soft-line"/>
+					</svg>
+				</a>
+				<a class="art" data-pick="audio" href="../#audiocall" aria-label="Appel audio">
+					<svg viewBox="0 0 160 160" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+					<path d="M50 30c-6 0-14 8-14 16 0 38 40 78 78 78 8 0 16-8 16-14l-4-14c-1-3-4-5-7-4l-14 5c-3 1-6 0-8-2l-14-14c-2-2-3-5-2-8l5-14c1-3-1-6-4-7z"/>
+					<path d="M96 40a26 26 0 0 1 24 24" class="art-wave"/>
+					<path d="M96 22a44 44 0 0 1 42 42" class="art-wave art-wave-2"/>
+					</svg>
+				</a>
+			</div>
+			<div class="mode-text">
+				<p class="kicker">en tête-à-tête</p>
+				<h3>Appelez quelqu’un, rien que vous deux.</h3>
+				<p>Vidéo ou audio, dans les deux sens. Envoyez un QR code ou un lien&nbsp;: votre interlocuteur choisit «&nbsp;avec vidéo&nbsp;» ou «&nbsp;audio seul&nbsp;», et vous voilà en ligne.</p>
+				<ul>
+					<li>Caméra, <strong>partage d’écran</strong> ou rien, à changer en plein appel. Coupée, c’est coupée&nbsp;: débit nul, caméra libérée.</li>
+					<li>Les écrans partagés arrivent nets et sans recadrage&nbsp;: parfait pour les démos en direct</li>
+					<li>Micro coupé, haut-parleur, caméra avant/arrière</li>
+					<li>En face, on voit un avatar, pas une image noire figée</li>
+					<li>Même chiffrement P2P, même qualité adaptative</li>
+				</ul>
+				<a class="go" href="../#videocall">Lancer un appel vidéo →</a>
+				<a class="go" href="../#audiocall">Lancer un appel audio →</a>
+			</div>
+		</article>
+
+		<article class="mode">
+			<div class="mode-art">
+				<a class="art" data-pick="record" href="../#record" aria-label="Lancer l’enregistreur">
+					<svg viewBox="0 0 160 160" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+					<rect x="16" y="34" width="128" height="84" rx="12"/>
+					<circle cx="80" cy="76" r="20"/>
+					<circle cx="80" cy="76" r="9" class="art-rec"/>
+					<rect x="26" y="44" width="40" height="12" rx="6" class="art-soft"/>
+					<path d="M36 50h20" stroke-width="1.6"/>
+					<path d="M48 136h64M80 118v18"/>
+					</svg>
+				</a>
+			</div>
+			<div class="mode-text">
+				<p class="kicker">hors ligne</p>
+				<h3>Enregistrez la caméra ou l’écran.</h3>
+				<p>Avec le son, directement dans un fichier. Rien ne quitte l’appareil.</p>
 				<ul>
 					<li>Caméra ou capture d’écran, jusqu’en 1080p</li>
 					<li>WebM / VP9, à revoir avant de le garder</li>
@@ -164,21 +211,7 @@
 				</ul>
 				<a class="go" href="../#record">Lancer un enregistrement →</a>
 			</div>
-			<div class="card mode-card">
-				<div class="ico"><i data-lucide="phone-call"></i></div>
-				<h3>Appel en tête-à-tête</h3>
-				<p>Vidéo ou audio, dans les deux sens. Partagez un QR code ou un lien&nbsp;: votre interlocuteur choisit «&nbsp;avec vidéo&nbsp;» ou «&nbsp;audio seul&nbsp;», et vous voilà en ligne.</p>
-				<ul>
-					<li>Caméra, <strong>partage d’écran</strong> ou rien, à changer en plein appel. Coupée, c’est coupée&nbsp;: débit nul, caméra libérée.</li>
-					<li>Les écrans partagés arrivent nets et sans recadrage&nbsp;: parfait pour les démos en direct, en plein écran</li>
-					<li>Micro coupé, haut-parleur, caméra avant/arrière</li>
-					<li>En face, on voit un avatar, pas une image noire figée</li>
-					<li>Même chiffrement P2P, même qualité adaptative</li>
-				</ul>
-				<a class="go" href="../#videocall">Lancer un appel vidéo →</a>
-				<a class="go" href="../#audiocall" style="padding-top:8px">Lancer un appel audio →</a>
-			</div>
-		</div>
+		</article>
 	</div>
 </section>
 
@@ -211,7 +244,7 @@
 				<h3 style="margin-bottom:18px">Prêt en 2&nbsp;minutes</h3>
 				<ol class="steps">
 					<li><strong>Branchez le vieux téléphone sur un chargeur.</strong> Diffuser toute la nuit vide la batterie.</li>
-					<li>Ouvrez <code>beamcam.live</code>, touchez <strong>Faire de cet appareil une caméra</strong>, autorisez caméra + micro.</li>
+					<li>Ouvrez <code>beamcam.live</code>, touchez <strong>Faire la caméra</strong>, autorisez caméra + micro.</li>
 					<li>Calez-le face au lit. Choisissez le débit <strong>Auto</strong> et <strong>15&nbsp;i/s</strong>&nbsp;: c’est un bébé qui dort, pas un match de foot.</li>
 					<li>Sur votre téléphone, <strong>scannez le QR code</strong>. Touchez <strong>Activer le son</strong> pour entendre.</li>
 					<li>Maintenez <i data-lucide="radio" style="width:16px;height:16px;vertical-align:-3px"></i> pour parler. Relâchez pour écouter.</li>
@@ -277,7 +310,7 @@
 			<div>
 				<div class="n">01</div>
 				<h3>Ouvrez-le sur le téléphone-caméra</h3>
-				<p>Touchez <em>Caméra téléphone</em>. Vous obtenez un code d’appairage aléatoire du type <code>cam-4k2x9q…</code> et un QR code. Rien à installer, aucune inscription.</p>
+				<p>Touchez <em>Faire la caméra</em>. Vous obtenez un code d’appairage aléatoire du type <code>cam-4k2x9q…</code> et un QR code. Rien à installer, aucune inscription.</p>
 			</div>
 			<div>
 				<div class="n">02</div>
@@ -369,10 +402,7 @@
 		<h2>Ressortez ce vieux téléphone du tiroir et mettez-le au travail.</h2>
 		<p class="lede">Dans dix secondes, il peut devenir une caméra.</p>
 		<div class="cta-row">
-			<a class="btn primary" href="../#camera"><i data-lucide="smartphone"></i> Faire de cet appareil une caméra</a>
-			<a class="btn" href="../#viewer"><i data-lucide="monitor"></i> Regarder une caméra</a>
-			<a class="btn" href="../#videocall"><i data-lucide="phone-call"></i> Lancer un appel</a>
-			<a class="btn" href="../#record"><i data-lucide="circle-dot"></i> Enregistrer en local</a>
+			<a class="btn primary" href="../">Ouvrir l’appli</a>
 		</div>
 	</div>
 </section>
@@ -392,18 +422,17 @@
 	window.addEventListener("load", () => window.lucide && lucide.createIcons());
 </script>
 <script>
-	// The mode used last in the app (the app's home_pick cookie) gets the same halo as there
+	// The function used last in the app (its home_pick cookie): same halo and note as there
 	(function () {
 		var m = document.cookie.match(/(?:^|; )home_pick=(\w+)/);
-		var hash = m && { film: "camera", watch: "viewer", video: "videocall", audio: "audiocall", record: "record" }[m[1]];
-		var link = hash && document.querySelector('.mode-card a.go[href$="#' + hash + '"]');
-		if (!link) return;
-		var card = link.closest(".card"), note = document.createElement("span");
+		var art = m && document.querySelector('#modes .art[data-pick="' + m[1] + '"]');
+		if (!art) return;
+		var note = document.createElement("span");
 		note.className = "pref-note";
 		note.setAttribute("aria-hidden", "true");
 		note.textContent = "comme d’hab’";
-		card.classList.add("is-pref");
-		card.appendChild(note);
+		art.classList.add("is-pref");
+		art.appendChild(note);
 	})();
 </script>
 </body>

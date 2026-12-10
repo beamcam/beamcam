@@ -31,25 +31,26 @@ const FR = {
 	"Not connected": "Non connecté",
 	"or": "ou",
 	"Join": "Rejoindre",
-	"What do you need?": "De quoi avez-vous besoin\u202f?",
-	"Everything goes straight from one device to the other.": "Tout passe directement d'un appareil à l'autre.",
+	"Join with a code": "Rejoindre avec un code",
+	"live": "en direct",
+	"One device films, the other watches.": "Un appareil filme, l'autre regarde.",
 	"Be the camera": "Faire la caméra",
-	"This device films. Another one watches.": "Cet appareil filme, un autre regarde.",
-	"baby monitor": "babyphone",
+	"Shows a QR code. Baby monitor, pet cam, second angle.": "Affiche un QR code. Babyphone, caméra pour l'animal, deuxième angle.",
 	"Watch a camera": "Regarder une caméra",
-	"Scan its QR code, or type its code.": "Scannez son QR code, ou tapez son code.",
-	"from the couch": "depuis le canapé",
+	"Scan its QR code or type its code. Hold to talk back.": "Scannez son QR code ou tapez son code. Maintenez pour lui parler.",
+	"one-to-one": "en tête-à-tête",
+	"Call someone, just the two of you.": "Appelez quelqu'un, rien que vous deux.",
 	"Video call": "Appel vidéo",
-	"Face to face, just the two of you. Share your screen if needed.": "En face à face, à deux. Partage d'écran si besoin.",
-	"call mum": "appeler maman",
+	"Camera, or share your screen. You send a link.": "Caméra ou partage d'écran. Vous envoyez un lien.",
 	"Audio call": "Appel audio",
 	"Just voices. Light on any connection.": "Juste la voix. Léger, même sur une petite connexion.",
-	"intercom": "interphone",
-	"Record": "Enregistrer",
-	"Camera or screen to a file. Nothing is uploaded.": "La caméra ou l'écran dans un fichier. Rien n'est envoyé.",
-	"quick demo": "une démo vite fait",
-	"Join with a code": "Rejoindre avec un code",
-	"Paste a code or a link someone sent you.": "Collez le code ou le lien qu'on vous a envoyé.",
+	"offline": "hors ligne",
+	"Record the camera or the screen.": "Enregistrez la caméra ou l'écran.",
+	"Start the recorder": "Lancer l'enregistreur",
+	"Saved as a video file on this device. Nothing is uploaded.": "Un fichier vidéo sur cet appareil. Rien n'est envoyé.",
+	"Screens": "Écrans",
+	"Previous": "Précédent",
+	"Next": "Suivant",
 	"your usual": "comme d'hab'",
 	// camera phone
 	"Scan to watch": "Scannez pour regarder",
@@ -92,6 +93,8 @@ const FR = {
 	"Camera unavailable": "Caméra indisponible",
 	"Image filters are not supported in this browser": "Ce navigateur ne gère pas les filtres d'image",
 	"Adaptive bitrate on": "Débit adaptatif activé",
+	"Relayed connection · quality adapted": "Connexion relayée · qualité adaptée",
+	"No direct path between the two devices: the stream goes through the relay server, still encrypted, and its quality is capped.": "Pas de chemin direct entre les deux appareils\u202f: le flux passe par le serveur relais, toujours chiffré, et sa qualité est plafonnée.",
 	"Failed to update framerate": "Impossible de changer le nombre d'images par seconde",
 	"Speaker off": "Haut-parleur coupé",
 	"Speaker on": "Haut-parleur activé",
@@ -178,6 +181,7 @@ const FR_PATTERNS = [
 	[/^Connection error: (.*)$/, "Erreur de connexion : $1"],
 	[/^Call error: (.*)$/, "Erreur d'appel : $1"],
 	[/^Bitrate updated to (.*)$/, "Débit réglé sur $1"],
+	[/^Relayed connection: capped at (.*)$/, "Connexion relayée\u202f: plafonnée à $1"],
 	[/^Framerate updated to (\d+) fps$/, "$1 images par seconde"]
 ];
 
@@ -376,30 +380,195 @@ document.addEventListener("visibilitychange", () => {
 });
 
 // ICE servers. TURN credentials are short-lived HMACs minted by the
-// signaling server (/peerjs/turn): the coturn secret never ships to clients.
-// If that fails we still have STUN, which covers most networks.
+// signaling server (/peerjs/turn): the coturn secret never ships to clients,
+// and the server only hands them to a client holding a live session. So a
+// peer starts with STUN alone, and armIce() fetches the TURN entries as soon
+// as the peer is open. PeerJS reads peer.options.config for every new
+// RTCPeerConnection, so the next call already uses them. Callers wait on the
+// promise armIce() returns before dialling or answering.
+// The browser always picks the route (iceTransportPolicy "all": direct first,
+// relay last). On localhost, ?relay forces TURN, to test the relayed path.
+const FORCE_RELAY = DEBUG && new URLSearchParams(location.search).has("relay");
 let iceConfigCache = null;
 let iceConfigExpiry = 0;
 
-async function getIceConfig() {
+function baseIceConfig() {
+	return { iceServers: [{ urls: STUN_URL }], iceTransportPolicy: FORCE_RELAY ? "relay" : "all" };
+}
+
+async function getIceConfig(peerId) {
 	const now = Date.now() / 1000;
 	if (iceConfigCache && now < iceConfigExpiry) return iceConfigCache;
 
 	try {
-		const response = await fetch(`${SIGNALING_URL}/turn`, { cache: "no-store" });
+		const response = await fetch(`${SIGNALING_URL}/turn?peer=${encodeURIComponent(peerId)}`, { cache: "no-store" });
 		if (!response.ok) throw new Error("HTTP " + response.status);
 		const data = await response.json();
-		iceConfigCache = { iceServers: data.iceServers, iceTransportPolicy: "all" };
+		iceConfigCache = { iceServers: data.iceServers, iceTransportPolicy: FORCE_RELAY ? "relay" : "all" };
 		iceConfigExpiry = now + data.ttl / 2; // refresh well before coturn rejects them
 		return iceConfigCache;
 	} catch (err) {
 		log.error("TURN credentials unavailable, falling back to STUN only:", err.message);
-		return {
-			iceServers: [{ urls: STUN_URL }],
-			iceTransportPolicy: "all"
-		};
+		return baseIceConfig();
 	}
 }
+
+// Resolves once the peer is open and its TURN entries are in place
+function armIce(p) {
+	return new Promise((resolve) => {
+		p.on("open", async (id) => {
+			const config = await getIceConfig(id);
+			if (!p.destroyed) p.options.config = config;
+			resolve();
+		});
+	});
+}
+
+// ==========================================
+// ICE ROUTE: direct or relayed
+// ==========================================
+// Once a connection is up, getStats() tells which candidate pair carries the
+// media. A relay candidate on either side means the stream goes through
+// TURN: then the video we send is capped (RELAY_MAX_KBPS, set per deployment
+// in .env), the manual bitrate menu can't go above it, and a discreet badge
+// says so. Each connection reports its outcome once (direct, relay, failed)
+// and, if relayed, the packet loss it saw: anonymous counters on the
+// signaling server, for supervision.
+
+const RELAY_MAX_KBPS = CONFIG.relayMaxKbps > 0 ? CONFIG.relayMaxKbps : 1000;
+let relayActive = false;
+let routePc = null; // the connection whose route the badge and the cap follow
+const routeWatches = new Set(); // flush() of every watched connection
+
+async function iceRoute(pc) {
+	const stats = await pc.getStats();
+	let pair = null;
+	stats.forEach((r) => {
+		if (r.type === "transport" && r.selectedCandidatePairId) pair = stats.get(r.selectedCandidatePairId);
+	});
+	// Firefox: no selectedCandidatePairId on the transport. Take the pair
+	// marked selected (or nominated) that succeeded.
+	if (!pair) {
+		stats.forEach((r) => {
+			if (r.type !== "candidate-pair" || r.state !== "succeeded") return;
+			if (r.selected || (r.nominated && !(pair && pair.selected))) pair = r;
+		});
+	}
+	if (!pair) return null;
+	const local = stats.get(pair.localCandidateId);
+	const remote = stats.get(pair.remoteCandidateId);
+	let lost = 0, received = 0;
+	stats.forEach((r) => {
+		if (r.type === "inbound-rtp") {
+			lost += Math.max(0, r.packetsLost || 0);
+			received += r.packetsReceived || 0;
+		}
+	});
+	return {
+		relay: (local && local.candidateType === "relay") || (remote && remote.candidateType === "relay"),
+		loss: lost + received ? lost / (lost + received) : 0
+	};
+}
+
+function effectiveKbps(kbps) {
+	return relayActive ? Math.min(kbps, RELAY_MAX_KBPS) : kbps;
+}
+
+function setRelay(on, pc) {
+	on = !!on;
+	if (on === relayActive) return;
+	relayActive = on;
+	document.getElementById("relay-badge").classList.toggle("hidden", !on);
+	syncBitrateMenu();
+	// Apply (or lift) the cap on what this connection sends right now
+	const sender = pc && pc.getSenders().find((s) => s.track && s.track.kind === "video");
+	if (sender) applyBitrateToSender(sender, autoBitrate ? ADAPT_LEVELS[adaptLevel][1] : 1);
+	log.info(on ? `Relayed connection: video capped at ${RELAY_MAX_KBPS} kbps` : "Direct connection: no cap");
+}
+
+// Manual bitrates above the relay cap can't be picked while relayed
+function kbpsLabel(kbps) {
+	return kbps >= 1000 ? `${kbps / 1000} Mbps` : `${kbps} kbps`;
+}
+
+function syncBitrateMenu() {
+	const select = document.getElementById("bitrate-select");
+	[...select.options].forEach((o) => {
+		const kbps = parseInt(o.value, 10);
+		o.disabled = relayActive && kbps > RELAY_MAX_KBPS;
+	});
+}
+
+function reportIce(data) {
+	const url = `${SIGNALING_URL}/ice-report`;
+	const body = JSON.stringify(data);
+	try {
+		if (navigator.sendBeacon && navigator.sendBeacon(url, new Blob([body], { type: "application/json" }))) return;
+	} catch (err) { /* fall back to fetch */ }
+	fetch(url, { method: "POST", body, headers: { "Content-Type": "application/json" }, keepalive: true }).catch(() => {});
+}
+
+// Follow one RTCPeerConnection: route on every (re)connection, a check every
+// 10 s for route changes and for the end, one report per outcome
+function watchRoute(pc) {
+	let reported = false, relayed = false, loss = null, done = false;
+	routePc = pc;
+
+	const flush = () => {
+		if (done) return;
+		done = true;
+		clearInterval(timer);
+		routeWatches.delete(flush);
+		if (relayed && loss !== null) reportIce({ outcome: "relay-loss", loss: Math.min(1, loss) });
+		if (routePc === pc) {
+			routePc = null;
+			setRelay(false);
+		}
+	};
+
+	const check = async () => {
+		if (done) return;
+		const state = pc.connectionState || pc.iceConnectionState;
+		if (state === "connected" || state === "completed") {
+			const route = await iceRoute(pc).catch(() => null);
+			if (!route || done) return;
+			relayed = route.relay;
+			if (relayed) loss = route.loss;
+			if (routePc === pc) setRelay(relayed, pc);
+			if (!reported) {
+				reported = true;
+				reportIce({ outcome: relayed ? "relay" : "direct" });
+			}
+		} else if (state === "failed") {
+			if (!reported) {
+				reported = true;
+				reportIce({ outcome: "failed" });
+			}
+			flush();
+		} else if (state === "closed") {
+			flush();
+		}
+	};
+
+	pc.addEventListener("connectionstatechange", check);
+	pc.addEventListener("iceconnectionstatechange", check);
+	const timer = setInterval(check, 10000);
+	routeWatches.add(flush);
+	check();
+}
+
+// PeerJS creates the RTCPeerConnection inside call()/answer(): wait for it
+function watchMedia(mediaConnection, tries = 50) {
+	if (mediaConnection.peerConnection) return watchRoute(mediaConnection.peerConnection);
+	if (tries > 0) setTimeout(() => watchMedia(mediaConnection, tries - 1), 200);
+}
+
+// A session ends (hang-up, stop, tab closed): last reports out, badge off
+function endRoutes() {
+	[...routeWatches].forEach((flush) => flush());
+	setRelay(false);
+}
+window.addEventListener("pagehide", endRoutes);
 
 // ==========================================
 // BROADCASTER LOGIC
@@ -419,7 +588,8 @@ async function startBroadcaster() {
 	UI.pairingPillCode.textContent = peerId;
 	showPairingCard(true);
 
-	peer = new Peer(peerId, peerOptions(await getIceConfig()));
+	peer = new Peer(peerId, peerOptions(baseIceConfig()));
+	const iceReady = armIce(peer);
 
 	peer.on("open", (id) => {
 		log.debug("✅ Broadcaster peer opened with ID:", id);
@@ -468,7 +638,7 @@ async function startBroadcaster() {
 
 	// 3. Answer incoming calls automatically
 	peer.on("call", async (call) => {
-		await cameraReady;
+		await Promise.all([cameraReady, iceReady]);
 		log.debug("🔥 BROADCASTER RECEIVED CALL EVENT");
 		log.debug("Incoming call from viewer:", call.peer);
 		currentCall = call;
@@ -483,6 +653,7 @@ async function startBroadcaster() {
 
 		// Answer the call with our local video stream (filtered if a filter is set)
 		call.answer(getOutgoingStream());
+		watchMedia(call);
 		log.debug("Answered call with local stream");
 
 		updateStatus("Connecting to Viewer...");
@@ -611,7 +782,7 @@ function applyBitrateToSender(sender, scaleDown = 1) {
 	if (!parameters.encodings || parameters.encodings.length === 0) {
 		parameters.encodings = [{}];
 	}
-	parameters.encodings[0].maxBitrate = currentBitrate * 1000; // Convert kbps to bps
+	parameters.encodings[0].maxBitrate = effectiveKbps(currentBitrate) * 1000; // kbps -> bps, capped when relayed
 	parameters.encodings[0].scaleResolutionDownBy = scaleDown;
 	sender.setParameters(parameters).catch((err) => {
 		log.error("Failed to set bitrate:", err);
@@ -1052,7 +1223,7 @@ async function sampleAndAdapt(call) {
 		ADAPT_LEVELS.forEach(([kbps], i) => { if (kbps <= budget * 0.85) target = i; });
 		if (target >= adaptLevel) return;
 		adaptLevel = target;
-	} else if (next && budget > next[0] * 1.25 && avgLoss < 0.02) {
+	} else if (next && budget > next[0] * 1.25 && avgLoss < 0.02 && (!relayActive || next[0] <= RELAY_MAX_KBPS)) {
 		adaptLevel += 1;
 	} else {
 		return;
@@ -1065,6 +1236,7 @@ async function sampleAndAdapt(call) {
 }
 
 function stopBroadcaster() {
+	endRoutes();
 	if (localStream) localStream.getTracks().forEach((t) => t.stop());
 	if (currentCall) currentCall.close();
 	if (peer) peer.destroy();
@@ -1082,6 +1254,8 @@ function stopBroadcaster() {
 // VIEWER LOGIC
 // ==========================================
 
+let viewerIceReady = Promise.resolve();
+
 async function startViewer() {
 	// Double-check connectivity
 	if (!peerServerAvailable) {
@@ -1092,7 +1266,8 @@ async function startViewer() {
 	switchView("viewer");
 	updateStatus("Initializing...");
 
-	peer = new Peer(peerOptions(await getIceConfig()));
+	peer = new Peer(peerOptions(baseIceConfig()));
+	viewerIceReady = armIce(peer);
 
 	peer.on("open", (id) => {
 		log.debug("Viewer peer initialized with ID:", id);
@@ -1159,7 +1334,8 @@ async function connectToCamera() {
 		]);
 		log.debug("Created dummy stream for viewer");
 
-		// Initiate call
+		// Initiate call, once the TURN entries are in
+		await viewerIceReady;
 		currentCall = peer.call(targetId, dummyStream);
 
 		if (!currentCall) {
@@ -1168,6 +1344,7 @@ async function connectToCamera() {
 			return;
 		}
 
+		watchMedia(currentCall);
 		log.debug("Call initiated, waiting for stream...");
 
 		// Set a timeout for connection
@@ -1219,6 +1396,7 @@ async function connectToCamera() {
 }
 
 function disconnectViewer() {
+	endRoutes();
 	if (currentCall) currentCall.close();
 	stopTalking();
 	if (talkTrack) talkTrack.stop();
@@ -1566,6 +1744,7 @@ function resetCallStage(waitingText) {
 
 function attachCallMedia(mediaConnection) {
 	callSession.media = mediaConnection;
+	watchMedia(mediaConnection);
 
 	mediaConnection.on("stream", (remoteStream) => {
 		if (CallUI.remote.srcObject === remoteStream) return; // fired once per track
@@ -1646,7 +1825,8 @@ async function startCallHost(withVideo) {
 
 	const id = generatePeerId("call");
 	CallUI.code.textContent = id;
-	peer = new Peer(id, peerOptions(await getIceConfig()));
+	peer = new Peer(id, peerOptions(baseIceConfig()));
+	const iceReady = armIce(peer);
 
 	peer.on("open", () => {
 		updateStatus("Waiting for the other person");
@@ -1663,7 +1843,9 @@ async function startCallHost(withVideo) {
 	});
 
 	// 1 to 1: anyone else knocking while we're busy is turned away
-	peer.on("call", (incoming) => {
+	peer.on("call", async (incoming) => {
+		if (callSession.media) return incoming.close();
+		await iceReady;
 		if (callSession.media) return incoming.close();
 		incoming.answer(negotiationStream());
 		attachCallMedia(incoming);
@@ -1700,8 +1882,10 @@ async function joinCall(withVideo) {
 
 	await setupCallMedia(withVideo);
 
-	peer = new Peer(peerOptions(await getIceConfig()));
-	peer.on("open", () => {
+	peer = new Peer(peerOptions(baseIceConfig()));
+	const iceReady = armIce(peer);
+	peer.on("open", async () => {
+		await iceReady;
 		attachCallMedia(peer.call(targetId, negotiationStream()));
 		attachCallData(peer.connect(targetId, { reliable: true }));
 		callSession.timeout = setTimeout(() => {
@@ -1732,6 +1916,7 @@ function endCall(reason) {
 	}, 100);
 
 	if (reason) showToast(reason);
+	endRoutes();
 
 	if (callSession.role === "host" && peer && !peer.destroyed) {
 		resetCallStage("Waiting for someone to join…");
@@ -1744,6 +1929,7 @@ function endCall(reason) {
 
 // Full teardown: release camera/mic, drop the peer, back to the menu
 function leaveCall() {
+	endRoutes();
 	const role = callSession.role;
 	callSession.role = null;
 	clearTimeout(callSession.timeout);
@@ -1820,9 +2006,9 @@ function toggleCallMic() {
 // HOME: the block used last wears a living halo
 // ==========================================
 // A first-party cookie remembers which function was picked last (nothing
-// else, never sent anywhere but here). That block gets a note and a halo: a
-// small WebGL canvas behind it, drawing a glow that flows along the block's
-// edge (signed distance to a rounded box, modulated by noise along the
+// else, never sent anywhere but here). That function's drawing gets a note
+// and a halo: a small WebGL canvas behind it, drawing a glow that flows along
+// the drawing's rounded edge (signed distance to a rounded box, modulated by noise along the
 // perimeter). No WebGL: a CSS glow. Reduced motion: one still frame.
 
 const PICK_COOKIE = "home_pick";
@@ -1840,25 +2026,123 @@ function savePick(key) {
 
 function markPick() {
 	const key = readPick();
-	document.querySelectorAll(".blk.is-pref").forEach((el) => {
-		el.classList.remove("is-pref", "halo-css");
-		el.querySelector(".blk-note")?.remove();
+	document.querySelectorAll(".opt.is-pref").forEach((el) => {
+		el.classList.remove("is-pref");
+		el.querySelector(".halo-css")?.classList.remove("halo-css");
+		el.querySelector(".opt-note")?.remove();
 	});
-	const el = key && document.querySelector(`.blk[data-pick="${key}"]`);
+	const el = key && document.querySelector(`.opt[data-pick="${key}"]`);
 	if (!el || el.classList.contains("hidden") || el.disabled) return Halo.attach(null);
 	el.classList.add("is-pref");
+	const art = el.querySelector(".opt-art");
 	const note = document.createElement("span");
-	note.className = "blk-note";
+	note.className = "opt-note";
 	note.setAttribute("aria-hidden", "true");
 	note.innerHTML = `<span>${t("your usual")}</span>` +
 		'<svg viewBox="0 0 26 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
 		'<path d="M3 3c8 1 15 6 17 15M14 14l6 5 3-7"/></svg>';
-	el.appendChild(note);
-	Halo.attach(el);
+	art.appendChild(note);
+	Slides.show(el, false); // the home opens on the screen of the usual function
+	Halo.attach(art);
 }
 
+// ==========================================
+// HOME SCREENS: one per app, side by side
+// ==========================================
+// The track is a native horizontal scroller with snap points, so touch
+// swipes and trackpads work as they do everywhere. On top: the arrows, the
+// dots, ← → on the keyboard, and the mouse wheel (one notch, one screen;
+// a trackpad's inertia counts as one gesture).
+
+const Slides = (() => {
+	const track = document.getElementById("home-slides");
+	const dots = document.getElementById("slide-dots");
+	const prev = document.getElementById("slide-prev");
+	const next = document.getElementById("slide-next");
+	const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+	let index = 0, wheelLock = 0;
+
+	const list = () => [...track.querySelectorAll(".slide:not(.hidden)")];
+	const at = () => Math.round(track.scrollLeft / Math.max(track.clientWidth, 1));
+
+	function go(i, smooth = true) {
+		const slides = list();
+		if (!slides.length) return;
+		index = Math.max(0, Math.min(slides.length - 1, i));
+		track.scrollTo({ left: slides[index].offsetLeft, behavior: smooth && !motion.matches ? "smooth" : "auto" });
+		sync(index);
+	}
+
+	function sync(i = at()) {
+		const slides = list();
+		index = Math.max(0, Math.min(slides.length - 1, i));
+		[...dots.children].forEach((d, n) => d.setAttribute("aria-current", n === index ? "true" : "false"));
+		prev.disabled = index === 0;
+		next.disabled = index >= slides.length - 1;
+		slides.forEach((sl, n) => sl.toggleAttribute("inert", n !== index)); // tab stays on the visible screen
+	}
+
+	function build() {
+		dots.innerHTML = "";
+		list().forEach((sl, n) => {
+			const d = document.createElement("button");
+			d.type = "button";
+			d.setAttribute("aria-label", sl.querySelector("h1, h2").textContent);
+			d.addEventListener("click", () => go(n));
+			dots.appendChild(d);
+		});
+		document.querySelector(".pager").classList.toggle("hidden", list().length < 2);
+		sync(index);
+	}
+
+	let ticking = false;
+	track.addEventListener("scroll", () => {
+		if (ticking) return;
+		ticking = true;
+		requestAnimationFrame(() => { ticking = false; sync(); });
+	}, { passive: true });
+	prev.addEventListener("click", () => go(index - 1));
+	next.addEventListener("click", () => go(index + 1));
+
+	document.addEventListener("keydown", (e) => {
+		if (!views.selection.classList.contains("active") || e.altKey || e.ctrlKey || e.metaKey) return;
+		if (e.target.closest("input, textarea, select")) return;
+		if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+			e.preventDefault();
+			go(index + (e.key === "ArrowRight" ? 1 : -1));
+		}
+	});
+
+	track.addEventListener("wheel", (e) => {
+		if (Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return; // sideways already: native
+		const slide = list()[index];
+		const down = e.deltaY > 0;
+		if (slide && (down ? slide.scrollTop + slide.clientHeight < slide.scrollHeight - 1 : slide.scrollTop > 0)) return; // let a tall screen scroll first
+		e.preventDefault();
+		const now = performance.now();
+		if (now < wheelLock) {
+			wheelLock = Math.max(wheelLock, now + 250); // still the same gesture
+			return;
+		}
+		if (Math.abs(e.deltaY) < 4) return;
+		wheelLock = now + 700;
+		go(index + (down ? 1 : -1));
+	}, { passive: false });
+
+	window.addEventListener("resize", () => go(index, false));
+
+	return {
+		go,
+		build,
+		show(el, smooth = true) {
+			const i = list().indexOf(el.closest(".slide"));
+			if (i >= 0) go(i, smooth);
+		}
+	};
+})();
+
 const Halo = (() => {
-	const PAD = 64; // CSS px of glow around the block
+	const PAD = 64; // CSS px of glow around the drawing
 	const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
 	let canvas = null, gl = null, loc = null, target = null, raf = 0, failed = false;
 	let size = { w: 0, h: 0, dpr: 1, r: 20 };
@@ -2044,7 +2328,7 @@ document.addEventListener("visibilitychange", () => {
 	if (!document.hidden) checkForUpdate();
 });
 
-document.querySelectorAll("button.blk[data-pick]").forEach((btn) =>
+document.querySelectorAll("button.opt[data-pick]").forEach((btn) =>
 	btn.addEventListener("click", () => savePick(btn.dataset.pick))
 );
 
@@ -2076,13 +2360,16 @@ document.getElementById("bitrate-select").addEventListener("change", (e) => {
 	}
 	currentBitrate = parseInt(e.target.value);
 	log.debug("Bitrate changed to:", currentBitrate, "kbps");
+	if (relayActive && currentBitrate > RELAY_MAX_KBPS) {
+		showToast(`Relayed connection: capped at ${kbpsLabel(RELAY_MAX_KBPS)}`);
+	}
 
 	// Apply to active call if exists
 	if (currentCall && currentCall.peerConnection) {
 		const sender = currentCall.peerConnection.getSenders().find(s => s.track && s.track.kind === "video");
 		if (sender) {
 			applyBitrateToSender(sender);
-			showToast(`Bitrate updated to ${currentBitrate >= 1000 ? currentBitrate/1000 + ' Mbps' : currentBitrate + ' kbps'}`);
+			showToast(`Bitrate updated to ${kbpsLabel(effectiveKbps(currentBitrate))}`);
 		}
 	}
 });
@@ -2419,15 +2706,19 @@ function applyAppFlags() {
 	show("btn-call-video", APPS.videocall);
 	show("btn-call-audio", APPS.audiocall);
 	show("btn-local", APPS.editor);
+	show("slide-live", APPS.live);
+	show("slide-call", calls);
+	show("slide-record", APPS.editor);
 	show("home-join", APPS.live || calls);
 	show("btn-join-video", APPS.videocall);
 	show("btn-join-audio", APPS.audiocall);
 	show("btn-call-cam", APPS.videocall); // audio-only deployments never send video
 	document.getElementById("home-code").placeholder =
 		[APPS.live && "cam-…", calls && "call-…"].filter(Boolean).join(` ${t("or")} `);
+	Slides.build();
 }
 
-// Home "Join with a code" block: takes a bare code or a whole shared link,
+// Home "Join with a code" field (header): takes a bare code or a whole shared link,
 // then goes where the link would have gone
 document.getElementById("home-join").addEventListener("submit", (e) => {
 	e.preventDefault();

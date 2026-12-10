@@ -190,6 +190,35 @@ a.logo {
 	background-color: var(--success);
 	box-shadow: 0 0 8px var(--success);
 }
+/* Relayed connection: a discreet pill under the header */
+.relay-badge {
+	position: fixed;
+	top: calc(4.6rem + env(safe-area-inset-top, 0px));
+	left: 50%;
+	transform: translateX(-50%);
+	z-index: 30;
+	display: inline-flex;
+	align-items: center;
+	gap: 0.45rem;
+	padding: 0.35rem 0.8rem 0.35rem 0.65rem;
+	border-radius: 99px;
+	background: rgba(14, 14, 20, 0.72);
+	backdrop-filter: blur(12px);
+	-webkit-backdrop-filter: blur(12px);
+	border: 1px solid rgba(245, 158, 11, 0.35);
+	color: #fcd34d;
+	font-size: 0.78rem;
+	white-space: nowrap;
+	animation: fadeIn 0.4s var(--ease-out);
+	pointer-events: auto;
+}
+.relay-badge svg {
+	width: 14px;
+	height: 14px;
+}
+.app-container:has(#selection-view.active) .relay-badge {
+	display: none;
+}
 .main-content {
 	flex: 1 1 0%;
 	position: relative;
@@ -316,7 +345,7 @@ button:disabled {
 }
 
 /* ---------- Home ----------
-   Paper and ink, one block per function. Only the home screen is light: the
+   Paper and ink, one screen per app. Only the home screen is light: the
    video screens stay dark. Follows the system's dark mode. */
 body:has(#selection-view.active) {
 	--bg-color: #f3f1eb;
@@ -328,7 +357,6 @@ body:has(#selection-view.active) {
 	--text-muted: #55555f;
 	--text-dim: #6a6a74;
 	--ink: #4338ca;
-	--blk-shadow: 0 1px 0 rgba(23, 23, 28, 0.04), 0 12px 32px -18px rgba(23, 23, 28, 0.25);
 	color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
@@ -342,193 +370,340 @@ body:has(#selection-view.active) {
 		--text-muted: #a9a9b6;
 		--text-dim: #8a8a97;
 		--ink: #a5b4fc;
-		--blk-shadow: 0 1px 0 rgba(255, 255, 255, 0.03), 0 16px 36px -20px rgba(0, 0, 0, 0.8);
 		color-scheme: dark;
 	}
 }
 body {
 	transition: background-color 0.5s var(--ease-out), color 0.5s var(--ease-out);
 }
+/* One screen per app, side by side. Native horizontal scroll with snap points:
+   swipe and trackpads just work; arrows, keys and the wheel call Slides.go(). */
+.main-content:has(#selection-view.active) {
+	padding: 0;
+}
 .view.home.active {
-	justify-content: flex-start;
-	align-self: flex-start; /* taller than the screen: scroll, never clip the top */
-	height: auto;
-	min-height: 100%;
-}
-.home-wrap {
-	width: 100%;
-	max-width: 1000px;
-	margin: auto;
-	padding: clamp(1rem, 4vw, 3rem) 0 3rem;
-}
-.home-intro {
-	margin-bottom: clamp(1.75rem, 4vw, 2.75rem);
-}
-.home-intro h1 {
-	font-size: clamp(1.6rem, 3.2vw, 2.25rem);
-	font-weight: 600;
-	letter-spacing: -0.025em;
-	line-height: 1.15;
-	margin-bottom: 0.4rem;
-}
-.home-intro p {
-	color: var(--text-muted);
-	font-size: 0.98rem;
-}
-
-.home-grid {
 	position: relative;
-	display: grid;
-	grid-template-columns: repeat(3, minmax(0, 1fr));
-	gap: clamp(0.9rem, 2vw, 1.25rem);
+	justify-content: stretch;
+	align-items: stretch;
+	height: 100%;
+	animation: none;
 }
-.blk {
-	position: relative;
-	z-index: 1;
+.slides {
+	flex: 1 1 0%;
+	min-height: 0;
+	display: flex;
+	overflow-x: auto;
+	overflow-y: hidden;
+	scroll-snap-type: x mandatory;
+	overscroll-behavior-x: contain;
+	scrollbar-width: none;
+	outline: none;
+}
+.slides::-webkit-scrollbar {
+	display: none;
+}
+.slide {
+	--art: clamp(132px, 17vw, 216px);
+	flex: 0 0 100%;
+	min-width: 0;
+	scroll-snap-align: start;
+	scroll-snap-stop: always;
 	display: flex;
 	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: clamp(2rem, 6vh, 3.5rem);
+	padding: 1rem 1.5rem 6rem;
+	overflow-y: auto;
+	scrollbar-width: none;
+}
+.slide-head {
+	text-align: center;
+}
+.slide-kicker {
+	display: inline-block;
+	font-family: var(--marker);
+	font-size: 1.05rem;
+	color: var(--ink);
+	transform: rotate(-3deg);
+	margin-bottom: 0.4rem;
+}
+.slide-head h1,
+.slide-head h2 {
+	font-size: clamp(1.45rem, 2.8vw, 2.2rem);
+	font-weight: 600;
+	letter-spacing: -0.03em;
+	line-height: 1.2;
+	max-width: 22ch;
+	margin: 0 auto;
+	text-wrap: balance;
+}
+
+/* The options: a big drawing and two lines. No frame. */
+.opts {
+	display: flex;
 	align-items: flex-start;
-	gap: 0.9rem;
-	min-height: 210px;
-	padding: 1.4rem 1.4rem 1.2rem;
-	border-radius: 20px;
-	border: 1px solid var(--border-glass);
-	background: var(--surface);
-	box-shadow: var(--blk-shadow);
+	justify-content: center;
+	gap: clamp(1.5rem, 5vw, 5rem);
+}
+.opt {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 1.1rem;
+	width: min(300px, 36vw);
+	padding: 0;
+	border: none;
+	background: none;
 	color: var(--text);
 	font: inherit;
-	text-align: left;
-	transition: transform 0.6s var(--ease-out), border-color 0.3s, box-shadow 0.6s var(--ease-out);
-	animation: blkIn 0.9s var(--ease-out) backwards; /* backwards: hover can still move it */
+	text-align: center;
 }
-.blk:nth-child(2) { animation-delay: 60ms; }
-.blk:nth-child(3) { animation-delay: 120ms; }
-.blk:nth-child(4) { animation-delay: 180ms; }
-.blk:nth-child(5) { animation-delay: 240ms; }
-.blk:nth-child(6) { animation-delay: 300ms; }
-@keyframes blkIn {
-	from {
-		opacity: 0;
-		transform: translateY(18px);
+.opt-art {
+	position: relative;
+	z-index: 1;
+	display: grid;
+	place-items: center;
+	width: var(--art);
+	height: var(--art);
+	border-radius: 44px;
+	color: var(--text);
+	transition: transform 0.8s var(--ease-spring);
+}
+.opt-big {
+	width: min(380px, 80vw);
+}
+.opt-big .opt-art {
+	width: calc(var(--art) * 1.25);
+	height: calc(var(--art) * 1.25);
+}
+.opt-art svg {
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+}
+.opt-text {
+	display: flex;
+	flex-direction: column;
+	gap: 0.35rem;
+}
+.opt-text strong {
+	font-size: 1.2rem;
+	font-weight: 600;
+	letter-spacing: -0.02em;
+	text-decoration: underline 2px transparent;
+	text-underline-offset: 6px;
+	transition: text-decoration-color 0.3s;
+}
+.opt-text span {
+	font-size: 0.92rem;
+	line-height: 1.5;
+	color: var(--text-muted);
+	max-width: 30ch;
+}
+.opt:hover:not(:disabled) .opt-art {
+	transform: translateY(-6px) rotate(-2deg);
+}
+.opt:hover:not(:disabled) .opt-text strong,
+.opt:focus-visible .opt-text strong {
+	text-decoration-color: var(--ink);
+}
+.opt:active:not(:disabled) .opt-art {
+	transform: translateY(-2px) scale(0.97);
+	transition-duration: 0.2s;
+}
+.opt:focus-visible {
+	outline: none;
+}
+.opt:focus-visible .opt-art {
+	outline: 2px solid var(--ink);
+	outline-offset: 6px;
+}
+.opt:disabled {
+	opacity: 0.4;
+	cursor: not-allowed;
+}
+
+/* Drawing details */
+.opt-art .art-qr-dots { fill: currentColor; stroke: none; }
+.opt-art .art-rec { fill: var(--danger); stroke: none; }
+.opt-art .art-live { fill: var(--danger); stroke: none; }
+.opt-art .art-soft { fill: color-mix(in srgb, var(--ink) 14%, transparent); stroke: none; }
+.opt-art .art-pip { fill: color-mix(in srgb, var(--ink) 12%, var(--bg-color)); }
+.opt-art .art-soft-line { stroke: var(--text-dim); }
+.opt-art .art-wave { stroke: var(--ink); animation: wave 2.4s ease-in-out infinite; }
+.opt-art .art-wave-2 { animation-delay: 0.3s; }
+.opt-art .art-rec { animation: rec 2s ease-in-out infinite; }
+@keyframes wave {
+	0%, 100% { opacity: 0.25; }
+	40% { opacity: 1; }
+}
+@keyframes rec {
+	50% { opacity: 0.35; }
+}
+
+/* Live: the camera beams to the screen */
+.opts-beam {
+	align-self: flex-start;
+	width: clamp(40px, 7vw, 96px);
+	height: 3px;
+	margin-top: calc(var(--art) / 2);
+	border-radius: 3px;
+	background: linear-gradient(90deg, #6366f1, #10b981);
+	-webkit-mask: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 13px) 0 0 / 13px 100%;
+	mask: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 13px) 0 0 / 13px 100%;
+	animation: beam 0.9s linear infinite;
+}
+@keyframes beam {
+	to {
+		-webkit-mask-position: 13px 0;
+		mask-position: 13px 0;
 	}
 }
-button.blk:hover:not(:disabled) {
-	transform: translateY(-3px);
-	border-color: var(--line-strong);
+
+/* Pager: previous, one dot per screen, next */
+.pager {
+	position: absolute;
+	left: 50%;
+	bottom: calc(clamp(1rem, 4vh, 2rem) + env(safe-area-inset-bottom, 0px));
+	transform: translateX(-50%);
+	display: flex;
+	align-items: center;
+	gap: 0.9rem;
+	z-index: 2;
 }
-button.blk:active:not(:disabled) {
-	transform: translateY(-1px) scale(0.99);
-	transition-duration: 0.15s;
-}
-.blk:disabled {
-	opacity: 0.45;
-}
-.blk-icon {
+.pager-arrow {
 	display: grid;
 	place-items: center;
 	width: 44px;
 	height: 44px;
-	border-radius: 12px;
-	background: var(--surface-glass);
-	box-shadow: inset 0 0 0 1px var(--border-glass);
-}
-.blk-icon svg {
-	width: 22px;
-	height: 22px;
-	stroke-width: 1.6;
-}
-.blk-text {
-	display: flex;
-	flex-direction: column;
-	gap: 0.3rem;
-}
-.blk-text strong {
-	font-size: 1.1rem;
-	font-weight: 600;
-	letter-spacing: -0.015em;
-}
-.blk-text span {
-	font-size: 0.9rem;
-	line-height: 1.5;
-	color: var(--text-muted);
-}
-/* A handwritten use case, like a note in the margin */
-.blk-tag {
-	margin-top: auto;
-	font-family: var(--marker);
-	font-size: 1.02rem;
-	color: var(--text-dim);
-	transform: rotate(-2deg);
-	transform-origin: left center;
-	transition: color 0.3s, transform 0.6s var(--ease-spring);
-}
-button.blk:hover .blk-tag {
-	color: var(--ink);
-	transform: rotate(-4deg) translateX(2px);
-}
-
-/* Join: the block holds the field */
-.join-field {
-	margin-top: auto;
-	display: flex;
-	align-items: center;
-	gap: 0.4rem;
-	width: 100%;
-	padding: 0.3rem 0.3rem 0.3rem 0.9rem;
-	border-radius: 12px;
+	border-radius: 50%;
 	border: 1px solid var(--border-glass);
-	background: var(--bg-color);
-	transition: border-color 0.25s, box-shadow 0.4s var(--ease-out);
-}
-.join-field:focus-within {
-	border-color: var(--ink);
-	box-shadow: 0 0 0 3px color-mix(in srgb, var(--ink) 18%, transparent);
-}
-.join-field input[type="text"] {
-	flex: 1 1 0%;
-	min-width: 0;
-	padding: 0.55rem 0;
-	border: none;
-	border-radius: 0;
-	background: transparent;
+	background: var(--surface);
 	color: var(--text);
-	font-size: 0.95rem;
+	transition: transform 0.5s var(--ease-out), opacity 0.3s, border-color 0.25s;
 }
-.join-field input[type="text"]:focus {
-	border: none;
-}
-.join-field input::placeholder {
-	color: var(--text-dim);
-}
-.join-go {
-	display: grid;
-	place-items: center;
-	width: 38px;
-	height: 38px;
-	flex-shrink: 0;
-	border: none;
-	border-radius: 9px;
-	background: var(--text);
-	color: var(--bg-color);
-}
-.join-go svg {
+.pager-arrow svg {
 	width: 18px;
 	height: 18px;
-	transition: transform 0.4s var(--ease-out);
 }
-.join-go:hover svg {
-	transform: translateX(2px);
+.pager-arrow:hover:not(:disabled) {
+	border-color: var(--line-strong);
 }
-
+#slide-prev:hover:not(:disabled) { transform: translateX(-2px); }
+#slide-next:hover:not(:disabled) { transform: translateX(2px); }
+.pager-arrow:disabled {
+	opacity: 0.3;
+	cursor: default;
+}
+.pager-dots {
+	display: flex;
+	gap: 0.5rem;
+}
+.pager-dots button {
+	width: 8px;
+	height: 8px;
+	padding: 0;
+	border: none;
+	border-radius: 99px;
+	background: var(--line-strong);
+	transition: width 0.5s var(--ease-out), background 0.3s;
+}
+.pager-dots button[aria-current="true"] {
+	width: 26px;
+	background: var(--ink);
+}
+.pager-dots button::after {
+	content: "";
+	display: block;
+	margin: -18px -6px; /* 44px touch target around an 8px dot */
+	height: 44px;
+}
 .home-version {
-	margin-top: 2rem;
+	position: absolute;
+	right: 1.25rem;
+	bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
 	font-family: var(--mono);
-	font-size: 0.72rem;
+	font-size: 0.7rem;
 	letter-spacing: 0.04em;
 	color: var(--text-dim);
 }
 
-/* The block used last: a living halo (WebGL, drawn behind it) and a note */
+/* Join with a code, in the header (home screen only) */
+.join-mini {
+	display: none;
+	align-items: center;
+	gap: 0.35rem;
+	height: 38px;
+	padding: 0 4px 0 12px;
+	margin-right: 0.35rem;
+	border-radius: 99px;
+	border: 1px solid var(--border-glass);
+	background: var(--surface);
+	transition: border-color 0.25s, box-shadow 0.4s var(--ease-out);
+}
+.app-container:has(#selection-view.active) .join-mini {
+	display: flex;
+}
+.join-mini:focus-within {
+	border-color: var(--ink);
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--ink) 16%, transparent);
+}
+.join-mini label {
+	display: flex;
+	align-items: center;
+	gap: 0.4rem;
+	color: var(--text-muted);
+	font-size: 0.82rem;
+	white-space: nowrap;
+	cursor: pointer;
+}
+.join-mini label svg {
+	width: 16px;
+	height: 16px;
+	color: var(--ink);
+}
+.join-mini input[type="text"] {
+	width: 8.5rem;
+	padding: 0.3rem 0.2rem;
+	border: none;
+	border-radius: 0;
+	background: transparent;
+	color: var(--text);
+	font-size: 0.85rem;
+	transition: width 0.5s var(--ease-out);
+}
+.join-mini input[type="text"]:focus {
+	border: none;
+}
+.join-mini input::placeholder {
+	color: var(--text-dim);
+}
+.join-mini .join-go {
+	display: grid;
+	place-items: center;
+	width: 30px;
+	height: 30px;
+	border: none;
+	border-radius: 50%;
+	background: var(--text);
+	color: var(--bg-color);
+}
+.join-mini .join-go svg {
+	width: 15px;
+	height: 15px;
+}
+.join-label {
+	display: none;
+}
+@media (min-width: 1000px) {
+	.join-label {
+		display: inline;
+	}
+}
+
+/* The function used last: a living halo (WebGL, drawn behind its drawing) and a note */
 .halo {
 	position: absolute;
 	z-index: 0;
@@ -539,38 +714,32 @@ button.blk:hover .blk-tag {
 .halo.on {
 	opacity: 1;
 }
-.blk.is-pref {
-	border-color: color-mix(in srgb, var(--ink) 35%, var(--border-glass));
-}
-.blk.is-pref .blk-tag {
+.opt.is-pref .opt-text strong {
 	color: var(--ink);
 }
-.blk-note {
+.opt-note {
 	position: absolute;
-	top: -0.95rem;
-	right: 1rem;
+	top: -0.4rem;
+	right: -2.6rem;
 	display: flex;
 	align-items: flex-end;
-	gap: 0.2rem;
+	gap: 0.15rem;
 	font-family: var(--marker);
 	font-size: 1rem;
 	line-height: 1;
 	color: var(--ink);
-	transform: rotate(3deg);
+	white-space: nowrap;
+	transform: rotate(6deg);
 	pointer-events: none;
 	animation: noteIn 0.9s 0.5s var(--ease-spring) both;
 }
-.blk-note span {
-	padding: 0.15rem 0.4rem;
-	background: var(--bg-color);
-	border-radius: 6px;
+.opt-note svg {
+	width: 24px;
+	height: 20px;
+	margin-bottom: -0.7rem;
+	transform: scaleX(-1);
 }
-.blk-note svg {
-	width: 26px;
-	height: 22px;
-	margin-bottom: -0.6rem;
-}
-.blk-note path {
+.opt-note path {
 	stroke-dasharray: 60;
 	stroke-dashoffset: 60;
 	animation: draw 0.7s 0.9s var(--ease-out) forwards;
@@ -578,7 +747,7 @@ button.blk:hover .blk-tag {
 @keyframes noteIn {
 	from {
 		opacity: 0;
-		transform: rotate(10deg) scale(0.8);
+		transform: rotate(14deg) scale(0.8);
 	}
 }
 @keyframes draw {
@@ -586,59 +755,109 @@ button.blk:hover .blk-tag {
 		stroke-dashoffset: 0;
 	}
 }
-/* No WebGL: a CSS halo that breathes (still, with reduced motion) */
-.blk.halo-css {
-	box-shadow: var(--blk-shadow), 0 0 0 4px color-mix(in srgb, var(--ink) 10%, transparent), 0 0 32px 2px color-mix(in srgb, #10b981 22%, transparent);
-	animation: blkIn 0.9s var(--ease-out) backwards, breathe 3.2s ease-in-out infinite;
+/* No WebGL: a CSS glow that breathes (still, with reduced motion) */
+.opt-art.halo-css {
+	box-shadow: 0 0 0 4px color-mix(in srgb, var(--ink) 10%, transparent), 0 0 36px 4px color-mix(in srgb, #10b981 24%, transparent);
+	animation: breathe 3.2s ease-in-out infinite;
 }
 @keyframes breathe {
 	50% {
-		box-shadow: var(--blk-shadow), 0 0 0 7px color-mix(in srgb, var(--ink) 14%, transparent), 0 0 48px 6px color-mix(in srgb, #10b981 32%, transparent);
+		box-shadow: 0 0 0 7px color-mix(in srgb, var(--ink) 14%, transparent), 0 0 52px 8px color-mix(in srgb, #10b981 34%, transparent);
 	}
 }
 
-@media (max-width: 900px) {
-	.home-grid {
-		grid-template-columns: repeat(2, minmax(0, 1fr));
+/* Phones: options stacked, drawing beside the text */
+@media (max-width: 640px) {
+	.slide {
+		--art: 104px;
+		justify-content: center;
+		gap: 2rem;
+		padding: 0.5rem 1.25rem 6.5rem;
 	}
-}
-@media (max-width: 560px) {
-	.home-grid {
-		grid-template-columns: 1fr;
+	.opts {
+		flex-direction: column;
+		align-items: stretch;
+		gap: 1.25rem;
+		width: 100%;
+		max-width: 420px;
 	}
-	.blk {
-		min-height: 0;
+	.opt,
+	.opt-big {
+		flex-direction: row;
+		width: 100%;
+		gap: 1.1rem;
+		text-align: left;
+	}
+	.opt-big .opt-art {
+		width: calc(var(--art) * 1.2);
+		height: calc(var(--art) * 1.2);
+	}
+	.opt-art {
+		flex-shrink: 0;
+		border-radius: 30px;
+	}
+	.opts-beam {
+		display: none;
+	}
+	.opt-note {
+		top: -1.45rem;
+		right: auto;
+		left: -0.25rem;
+		transform: rotate(-4deg);
+	}
+	.opt-note svg {
+		display: none;
+	}
+	.home-version {
+		right: 50%;
+		transform: translateX(50%);
+		bottom: calc(0.3rem + env(safe-area-inset-bottom, 0px));
+	}
+	.join-mini {
+		padding: 0;
+		width: 38px;
+		justify-content: center;
+	}
+	.join-mini input[type="text"],
+	.join-mini .join-go {
+		display: none;
+	}
+	/* tapping the key opens the field over the header */
+	.join-mini:focus-within {
+		position: absolute;
+		left: 1rem;
+		right: 1rem;
+		width: auto;
+		padding: 0 4px 0 12px;
+		justify-content: flex-start;
+		z-index: 20;
+	}
+	.join-mini:focus-within input[type="text"] {
+		display: block;
+		flex: 1 1 0%;
+		width: auto;
+	}
+	.join-mini:focus-within .join-go {
 		display: grid;
-		grid-template-columns: 44px 1fr;
-		column-gap: 1rem;
-		row-gap: 0.6rem;
-		padding: 1.1rem;
-	}
-	.blk-icon {
-		grid-row: span 2;
-	}
-	.blk-tag,
-	.join-field {
-		grid-column: 2;
-	}
-	.join-field {
-		grid-column: 1 / -1;
 	}
 }
 @media (prefers-reduced-motion: reduce) {
-	.view,
-	.blk,
-	.blk-note,
-	.blk-note path {
-		animation: none !important;
+	.slides {
+		scroll-behavior: auto;
 	}
-	.blk-note path {
+	.opt-art,
+	.opts-beam,
+	.opt-art .art-wave,
+	.opt-art .art-rec,
+	.opt-art.halo-css,
+	.opt-note,
+	.opt-note path {
+		animation: none !important;
+		transition: none;
+	}
+	.opt-note path {
 		stroke-dashoffset: 0;
 	}
-	.blk,
-	.blk-tag,
-	.primary-btn,
-	.secondary-btn,
 	body {
 		transition: none;
 	}

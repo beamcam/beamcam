@@ -42,6 +42,8 @@ optional quotes.
 | `ALLOWED_ORIGINS` | server | `https://APP_DOMAIN` | Origins allowed to request TURN credentials |
 | `TURN_HOST`, `TURN_PORT` | build, server | `APP_DOMAIN`, `3478` | Advertised STUN/TURN address |
 | `TURN_TTL` | server | `86400` | TURN credential lifetime, seconds |
+| `TURNS_HOST`, `TURNS_PORT` | server | empty, `443` | TURN over TLS, offered last. Empty = off. Needs its own name/IP if the web server holds :443 |
+| `RELAY_MAX_KBPS` | build | `1000` | Video sent over a relayed (TURN) connection is capped here, manual choices included |
 | `TURN_SECRET` | server | none | coturn `static-auth-secret`. Server-side only |
 
 ## App switches

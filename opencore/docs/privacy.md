@@ -13,6 +13,10 @@
   (`film`, `watch`, `video`, `audio`, `record` or `join`) so the home screen can highlight
   it. First-party, one year, no identifier. The language choice, if you switch it by hand,
   is kept in `localStorage`.
+* **ICE outcomes are counted, not logged.** Each connection reports whether it went direct,
+  through the relay or failed, and the packet loss of relayed sessions. The signaling server
+  only adds them to counters: no IP, no peer id, nothing per user. The counters are readable
+  from the server itself (`/metrics`), not from outside.
 * **Client logs are off in production.** Debug logging only runs on `localhost`.
 * **Discovery is disabled.** The signaling server won't list connected peers.
 * **The pairing code is a bearer token.** It's random enough to be unguessable in practice,
