@@ -2049,10 +2049,12 @@ function markPick() {
 // ==========================================
 // HOME SCREENS: one per app, side by side
 // ==========================================
-// The track is a native horizontal scroller with snap points, so touch
-// swipes and trackpads work as they do everywhere. On top: the arrows, the
-// dots, ← → on the keyboard, and the mouse wheel (one notch, one screen;
-// a trackpad's inertia counts as one gesture).
+// On phones and tablets the track is a native horizontal scroller with snap
+// points, so touch swipes and trackpads work as they do everywhere. On top:
+// the arrows, the dots, ← → on the keyboard, and the mouse wheel (one notch,
+// one screen; a trackpad's inertia counts as one gesture). On desktop
+// (DESKTOP, same breakpoint as style.css) all three screens sit side by side
+// as columns: nothing slides, nothing is inert.
 
 const Slides = (() => {
 	const track = document.getElementById("home-slides");
@@ -2060,6 +2062,7 @@ const Slides = (() => {
 	const prev = document.getElementById("slide-prev");
 	const next = document.getElementById("slide-next");
 	const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+	const DESKTOP = window.matchMedia("(min-width: 960px)");
 	let index = 0, wheelLock = 0;
 
 	const list = () => [...track.querySelectorAll(".slide:not(.hidden)")];
@@ -2075,6 +2078,10 @@ const Slides = (() => {
 
 	function sync(i = at()) {
 		const slides = list();
+		if (DESKTOP.matches) {
+			slides.forEach((sl) => sl.removeAttribute("inert"));
+			return;
+		}
 		index = Math.max(0, Math.min(slides.length - 1, i));
 		[...dots.children].forEach((d, n) => d.setAttribute("aria-current", n === index ? "true" : "false"));
 		prev.disabled = index === 0;
@@ -2105,7 +2112,7 @@ const Slides = (() => {
 	next.addEventListener("click", () => go(index + 1));
 
 	document.addEventListener("keydown", (e) => {
-		if (!views.selection.classList.contains("active") || e.altKey || e.ctrlKey || e.metaKey) return;
+		if (DESKTOP.matches || !views.selection.classList.contains("active") || e.altKey || e.ctrlKey || e.metaKey) return;
 		if (e.target.closest("input, textarea, select")) return;
 		if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
 			e.preventDefault();
@@ -2114,7 +2121,7 @@ const Slides = (() => {
 	});
 
 	track.addEventListener("wheel", (e) => {
-		if (Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return; // sideways already: native
+		if (DESKTOP.matches || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return; // columns, or sideways already: native
 		const slide = list()[index];
 		const down = e.deltaY > 0;
 		if (slide && (down ? slide.scrollTop + slide.clientHeight < slide.scrollHeight - 1 : slide.scrollTop > 0)) return; // let a tall screen scroll first
@@ -2130,6 +2137,7 @@ const Slides = (() => {
 	}, { passive: false });
 
 	window.addEventListener("resize", () => go(index, false));
+	DESKTOP.addEventListener("change", () => go(index, false));
 
 	return {
 		go,

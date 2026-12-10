@@ -766,6 +766,76 @@ body {
 	}
 }
 
+/* Desktop: room for everything. The three screens become three columns,
+   all visible at once; no sliding, no pager. */
+@media (min-width: 960px) {
+	.view.home.active {
+		justify-content: flex-start;
+	}
+	.slides {
+		flex: 0 1 auto;
+		display: grid;
+		grid-auto-flow: column;
+		grid-auto-columns: minmax(0, 1fr);
+		width: 100%;
+		max-width: 1180px;
+		margin: auto; /* centred when it fits, starts at the top when it doesn't */
+		padding: 1rem 2rem 4rem;
+		overflow: visible;
+		scroll-snap-type: none;
+	}
+	.slide {
+		--art: clamp(104px, 8.5vw, 136px);
+		flex: none;
+		justify-content: flex-start;
+		gap: 2.25rem;
+		padding: 0 clamp(1.25rem, 2.5vw, 2.5rem);
+		overflow: visible;
+	}
+	.slide:not(.hidden) ~ .slide:not(.hidden) {
+		border-left: 1px solid var(--border-glass);
+	}
+	.slide-head h1,
+	.slide-head h2 {
+		font-size: clamp(1.15rem, 1.55vw, 1.4rem);
+		max-width: 16ch;
+	}
+	.opts {
+		flex-direction: column;
+		align-items: center;
+		gap: 1.6rem;
+	}
+	.opt,
+	.opt-big {
+		width: 100%;
+		max-width: 270px;
+	}
+	.opt-big .opt-art {
+		width: calc(var(--art) * 1.45);
+		height: calc(var(--art) * 1.45);
+	}
+	/* camera above, screen below: the beam runs down between them */
+	.opts-beam {
+		align-self: center;
+		width: 3px;
+		height: 30px;
+		margin: -0.6rem 0;
+		background: linear-gradient(180deg, #6366f1, #10b981);
+		-webkit-mask: repeating-linear-gradient(180deg, #000 0 6px, transparent 6px 13px) 0 0 / 100% 13px;
+		mask: repeating-linear-gradient(180deg, #000 0 6px, transparent 6px 13px) 0 0 / 100% 13px;
+		animation-name: beamDown;
+	}
+	.pager {
+		display: none;
+	}
+}
+@keyframes beamDown {
+	to {
+		-webkit-mask-position: 0 13px;
+		mask-position: 0 13px;
+	}
+}
+
 /* Phones: options stacked, drawing beside the text */
 @media (max-width: 640px) {
 	.slide {

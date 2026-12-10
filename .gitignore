@@ -3,19 +3,19 @@ node_modules/
 
 # Build outputs
 dist/
-bin/
 build/
 *.log
 
-# Environment variables
-.*
+# Environment: the real .env holds TURN_SECRET; the example is documentation
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
 *.env
 
-# Secrets and keys
+# Local notes, not published
 docs/*.md
+
+# Secrets and keys
 server/.turn-secret
 .turn-secret
 *.key
